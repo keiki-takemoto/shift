@@ -299,6 +299,21 @@ body[data-sub="fix"] .palette{display:none}
 body:not([data-screen="shift"]) main,
 body[data-sub="fix"] main{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .soon{text-align:center;padding:22px 6px 24px}
+/* 給与明細（2026-12-10） */
+.payh{font-size:16px;font-weight:800;margin-bottom:6px;line-height:1.5}
+.payq ul{margin:8px 0 0;padding-left:1.2em;font-size:13.5px;line-height:1.9}
+.paybtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.paybtns .btn{width:100%;padding:13px;font-size:15px}
+.payl{display:flex;align-items:center;gap:10px;width:100%;padding:15px 2px;border:none;border-bottom:1px solid var(--line);
+  background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.payl:last-child{border-bottom:none}
+.payl b{font-size:16px}
+.payl .amt{margin-left:auto;font-weight:800;font-family:var(--mono);font-size:16px;white-space:nowrap}
+.payl .nw{font-size:11px;font-weight:700;color:#fff;background:var(--ng);border-radius:8px;padding:1px 7px}
+.payl .go{color:var(--ink-3)}
+.paysub{font-size:12px;color:var(--ink-3);line-height:1.8;margin-top:14px}
+.paysub button{border:none;background:none;color:var(--accent);font:inherit;font-size:12px;padding:0;cursor:pointer;text-decoration:underline}
+.tile .ds.new{color:#C0392B;font-weight:700}
 .soon .ic{font-size:30px;line-height:1.2}
 .soon .ttl{font-size:15px;font-weight:700;margin-top:8px}
 .soon p{font-size:12.5px;color:var(--ink-2);line-height:1.9;margin-top:8px}
@@ -541,6 +556,10 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
       </div></div>
     </section>
 
+    <section class="view" id="v-pay" data-off>
+      <div id="payBody"></div>
+    </section>
+
     <section class="view" id="v-ai" data-off>
       <div class="card"><div class="card-b">
         <div class="soon">
@@ -610,6 +629,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
 <script src="./shared/shift-format.js"></script>
 <script src="./shared/sync.js"></script>
 <script src="./shared/power.js"></script>
+<script src="./shared/payslip.js"></script>
 <script>
 (function(){
 "use strict";
@@ -662,6 +682,7 @@ var SCREENS=[
   {k:"shift",  ic:"🗓️", nm:"シフト",     ds:"希望を出す・決まったシフトを見る"},
   {k:"report", ic:"📝", nm:"店長へ報告", ds:"気づいたことを店長に伝える"},
   {k:"ai",     ic:"💬", nm:"AI店長",     ds:"困ったときに相談する"},
+  {k:"pay",    ic:"🧾", nm:"給与明細",   ds:"毎月の明細を見る・保存する"},
   {k:"cfg",    ic:"⚙️", nm:"設定",       ds:"名前・入社日"}
 ];
 $("#grid").innerHTML=SCREENS.map(function(t){
@@ -696,6 +717,7 @@ function showScreen(k){
   window.scrollTo({top:0});
   fitToast();
   if(k==="report"){ renderReports(); pullReplies() }
+  if(k==="pay"){ payOpen=""; renderPay(); pullPay() }
   if(k==="shift"){ if(window.fitCellNames) fitCellNames() }
 }
 $("#grid").addEventListener("click",function(e){
@@ -1941,6 +1963,116 @@ document.querySelectorAll(".sheet").forEach(function(sh){
 });
 
 var toastEl=null,tt=null;
+/* ---------- 給与明細（2026-12-10） ----------
+   個人用リンクの合言葉で、自分の明細だけを受け取る（共通のリンクでは見られない）。
+   アプリで受け取るには、先に本人の承諾が要る（所得税法231条）。
+   「アプリで受け取る」を押すと、置き場所に日時つきで残る。あとから紙にも戻せる。 */
+var K_PAY="shift.pay.v1", K_PAYSEEN="shift.payseen.v1";
+var payInfo=get(K_PAY,null), payOpen="", payBusy=false, payErr="";
+function payNew(x){ var m=get(K_PAYSEEN,{})||{}; return m[x.id]!==String(x.updated_at||"") }
+function payRows(){ return (payInfo&&payInfo.agree&&payInfo.agree.ok&&payInfo.rows)||[] }
+async function pullPay(){
+  if(!connOn()||payBusy) return;
+  payBusy=true; payErr="";
+  try{
+    var r=await Sync.payslipMine();
+    payInfo={personal:r.personal!==false, agree:r.agree||null, count:r.count||0, rows:r.rows||[]};
+    set(K_PAY,payInfo);
+  }catch(e){ payErr=(e&&e.message)||"つながりませんでした" }
+  payBusy=false;
+  markPayTile();
+  if(document.body.dataset.screen==="pay") renderPay();
+}
+function markPayTile(){
+  var t=document.querySelector('[data-go="pay"] .ds'); if(!t) return;
+  var n=payRows().filter(payNew).length;
+  var waiting=!!(payInfo&&payInfo.personal&&!payInfo.agree&&payInfo.count>0);
+  t.textContent=n?"新しい明細が届いています":waiting?"明細が届いています":"毎月の明細を見る・保存する";
+  t.classList.toggle("new",!!(n||waiting));
+}
+function payCard(inner){ return '<div class="card"><div class="card-b">'+inner+'</div></div>' }
+function dtj(iso){ var d=new Date(iso); return isNaN(d)?"":(d.getMonth()+1)+"月"+d.getDate()+"日" }
+function renderPay(){
+  var b=$("#payBody"), I=payInfo;
+  if(!connOn()){
+    b.innerHTML=payCard('<div class="payh">まだ店長とつながっていません</div><p class="note">店長から届いた<b>自分専用のリンク</b>から開いてください。</p>');
+    return;
+  }
+  if(!I){
+    b.innerHTML=payCard(payErr?'<p class="note">読み込めませんでした（'+esc(payErr)+'）。電波のよいところで開き直してください。</p>':'<p class="note">読み込んでいます…</p>');
+    return;
+  }
+  if(!I.personal){
+    b.innerHTML=payCard('<div class="payh">このリンクでは見られません</div><p class="note">給与明細は、ひとりひとり専用のリンクでだけ見られます。<br>店長に「自分専用のリンク」をもらって、そこから開き直してください。</p>');
+    return;
+  }
+  var err=payErr?'<p class="note" style="margin:0 0 10px;color:var(--warn)">いまはつながらないので、前に読み込んだものを出しています。</p>':'';
+  /* まだ受け取り方を選んでいない → 承諾をもらう */
+  if(!I.agree){
+    b.innerHTML=err+payCard('<div class="payq">'+
+      '<div class="payh">給与明細を、このアプリで受け取りますか？</div>'+
+      (I.count?'<p class="note" style="margin:0 0 4px;color:var(--ng);font-weight:700">店長から明細が '+I.count+' 通届いています。</p>':'')+
+      '<ul><li>毎月の給与明細が、この画面に届きます。<b>あなたにしか見えません。</b></li>'+
+      '<li>受け取り方は、この画面での表示と<b>PDFファイル</b>です。PDFは保存・印刷できます。</li>'+
+      '<li>あとから「紙で受け取る」に変えられます。紙がほしいときは、いつでも店長に言ってください。</li></ul>'+
+      '<div class="paybtns"><button class="btn primary" data-pa="agree">アプリで受け取る（同意する）</button>'+
+      '<button class="btn" data-pa="paper">紙で受け取りたい</button></div></div>');
+    return;
+  }
+  if(!I.agree.ok){
+    b.innerHTML=err+payCard('<div class="payh">紙で受け取ることにしています</div>'+
+      '<p class="note">'+esc(dtj(I.agree.at))+'に「紙で受け取りたい」を選びました。明細は店長から紙で受け取ってください。</p>'+
+      '<div class="paybtns"><button class="btn" data-pa="agree">アプリで受け取るに変える</button></div>');
+    return;
+  }
+  var rows=payRows();
+  var cur=payOpen&&rows.filter(function(x){ return x.id===payOpen })[0];
+  if(cur){
+    b.innerHTML='<button class="btn sm" data-pa="back" style="margin-bottom:12px">← 明細の一覧</button>'+
+      Payslip.html(cur.data)+
+      '<div class="paybtns"><button class="btn primary" data-pa="pdf">PDFで保存する</button></div>'+
+      '<p class="paysub">スマホでは「共有」の画面が出るので、「ファイルに保存」などを選んでください。</p>';
+    return;
+  }
+  b.innerHTML=err+payCard(rows.length?rows.map(function(x){
+      var t=Payslip.totals(x.data);
+      return '<button class="payl" data-pa="open" data-id="'+esc(x.id)+'"><b>'+esc(Payslip.ymLabel(x.month))+'</b>'+
+        (payNew(x)?'<span class="nw">新着</span>':'')+'<span class="amt">'+Payslip.yen(t.net)+' 円</span><span class="go">›</span></button>';
+    }).join(""):'<p class="note">まだ明細は届いていません。店長が渡すと、ここに出ます。</p>')+
+    '<p class="paysub">受け取り方：アプリ（'+esc(dtj(I.agree.at))+'に同意）　<button data-pa="paper">紙で受け取りたいに変える</button></p>';
+}
+$("#payBody").addEventListener("click",async function(e){
+  var a=e.target.closest("[data-pa]"); if(!a) return;
+  var k=a.dataset.pa;
+  if(k==="back"){ payOpen=""; renderPay(); window.scrollTo({top:0}); return }
+  if(k==="open"){
+    payOpen=a.dataset.id; renderPay(); window.scrollTo({top:0});
+    var x=payRows().filter(function(r){ return r.id===payOpen })[0];
+    if(x&&payNew(x)){
+      var m=get(K_PAYSEEN,{})||{}; m[x.id]=String(x.updated_at||""); set(K_PAYSEEN,m); markPayTile();
+      Sync.payslipSeen(x.id).catch(function(){});
+    }
+    return;
+  }
+  if(k==="pdf"){
+    var y=payRows().filter(function(r){ return r.id===payOpen })[0]; if(!y) return;
+    try{ await Payslip.save(y.data) }catch(err){ toast("PDFを作れませんでした") }
+    return;
+  }
+  if(k==="agree"||k==="paper"){
+    var ok=k==="agree";
+    if(!confirm(ok?"給与明細を、このアプリで受け取ることに同意します。よろしいですか？":"給与明細を紙で受け取ります。よろしいですか？")) return;
+    a.disabled=true;
+    try{
+      await Sync.payslipAgree(ok,name||"");
+      toast(ok?"✅ アプリで受け取るようにしました":"紙で受け取るようにしました。店長に伝わります");
+      await pullPay();
+    }catch(err){ a.disabled=false; toast("送れませんでした："+((err&&err.message)||"")) }
+  }
+});
+markPayTile();
+if(connOn()) pullPay();
+
 function toast(m){
   if(!toastEl){ toastEl=document.createElement("div"); toastEl.className="toast"; document.body.appendChild(toastEl) }
   toastEl.textContent=m; toastEl.hidden=false;
