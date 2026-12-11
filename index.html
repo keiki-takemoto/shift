@@ -60,6 +60,64 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:14px 16px 190px}
 #myDays .lb{font-size:14px;font-weight:700;color:var(--ok)}
 #myDays .none{font-size:13px;color:var(--ink-2);line-height:1.8}
 
+/* ---- 棚卸し（2026-12-11・竹本さんの指示：スタッフの携帯から・3人同時） ---- */
+#v-tana{padding-bottom:0}
+.tn-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tn-hd h3{font-size:17px;margin:0;line-height:1.3}
+.tn-hd h3 small{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.tn-hd .st{margin-left:auto;font-size:11px;color:var(--ink-3);text-align:right;line-height:1.5}
+.tn-hd .st b{display:block;font-size:12px;color:var(--ok)}
+.tn-hd .st b.ng{color:var(--ng)}
+.tn-note{background:var(--ok-bg);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;margin-bottom:10px}
+.tn-off{background:var(--ng-bg);color:var(--ng);border-radius:10px;padding:10px 12px;font-size:12.5px;
+  line-height:1.7;margin-bottom:10px;font-weight:700}
+.tn-ctl{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
+  padding:10px 11px;display:flex;flex-direction:column;gap:9px}
+.tn-ctl select{width:100%;font-size:15px}
+.tn-seg{display:flex;gap:5px}
+.tn-seg button{flex:1;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;
+  padding:9px 2px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink-2)}
+.tn-seg button[aria-pressed="true"]{background:var(--hgreen,#2BA55F);border-color:var(--hgreen,#2BA55F);color:#fff}
+.tn-seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.85;font-family:var(--mono)}
+.tn-rows{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden}
+.tn-r{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.tn-r:last-child{border-bottom:none}
+.tn-r .no{width:38px;flex:0 0 38px;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+.tn-r .nm{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35}
+.tn-r .nm small{display:block;font-size:11px;color:var(--ink-3);font-weight:500}
+.tn-r .nm small b.tday{color:var(--ok);font-weight:800}
+.tn-r .nm .tag{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--ng);
+  border-radius:6px;padding:0 6px;margin-left:4px}
+.tn-r .ct{width:56px;flex:0 0 56px;height:40px;border:1px solid var(--line-2);border-radius:9px;
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:18px;font-weight:800;color:var(--ink)}
+.tn-r .ct:empty::before{content:"—";color:var(--ink-3);font-weight:400;font-size:15px}
+.tn-r.done .ct{background:var(--ok-bg);border-color:var(--ok)}
+.tn-r.today .ct{background:var(--ok);border-color:var(--ok);color:#fff}
+.tn-r.sel{background:var(--accent-2)}
+.tn-r.sel .ct{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-2)}
+.tn-empty{font-size:13px;color:var(--ink-3);padding:24px 8px;text-align:center;line-height:1.9}
+/* テンキー */
+.tn-pad{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--surface);
+  border-top:1px solid var(--line);box-shadow:0 -2px 18px rgba(0,0,0,.14);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+body:not([data-tpad="1"]) .tn-pad{display:none}
+.tn-padhd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding:9px 12px 0;min-height:28px}
+.tn-padhd b{font-size:14px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn-padhd .v{margin-left:auto;font-family:var(--mono);font-size:19px;font-weight:800;color:var(--ink);white-space:nowrap}
+.tn-padhd .x{border:none;background:transparent;color:var(--accent);font-size:13px;cursor:pointer;padding:4px 2px}
+.tn-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 11px 11px}
+.tn-keys button{border:1px solid var(--line-2);background:var(--surface);border-radius:12px;font-size:24px;
+  font-weight:700;font-family:var(--mono);cursor:pointer;line-height:1;min-height:48px;color:var(--ink)}
+.tn-keys button:active{transform:translateY(1px)}
+.tn-keys button.fn{font-size:13px;font-family:inherit;color:var(--ink-2);font-weight:600}
+.tn-keys button.go{grid-column:1/-1;background:var(--hgreen,#2BA55F);border-color:var(--hgreen,#2BA55F);color:#fff;
+  font-family:inherit;font-size:15.5px;min-height:46px}
+.tn-pad.jump .tn-keys button[data-k="jump"]{background:var(--accent-2);border-color:var(--accent);color:var(--accent)}
+body[data-screen="tana"] .palette{display:none}
+body[data-tpad="1"] main{padding-bottom:calc(var(--tpadh,330px) + 20px)}
+
 /* ---- 店長へ報告 ---- */
 .fld{margin-bottom:12px}
 .fld label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:6px;font-weight:600}
@@ -556,6 +614,54 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
       </div></div>
     </section>
 
+    <section class="view" id="v-tana" data-off>
+      <div class="tn-hd">
+        <h3 id="tnTtl">今月の棚卸し<small id="tnSub">—</small></h3>
+        <div class="st" id="tnSt"></div>
+      </div>
+      <div class="tn-off" id="tnOff" hidden></div>
+      <div class="tn-note">打った数は<b>そのまま在庫になります</b>。営業中でも大丈夫です。<br>
+        <b>きょう数えたものは緑色</b>になります。ほかの人が数えたものも、すぐここに出ます。</div>
+
+      <div class="tn-ctl">
+        <select id="tnCat"><option value="">ぜんぶのカテゴリー</option></select>
+        <div class="tn-seg" id="tnSeg">
+          <button type="button" data-f="all" aria-pressed="true">ぜんぶ<small id="tnNAll">0</small></button>
+          <button type="button" data-f="todo" aria-pressed="false">まだ<small id="tnNTodo">0</small></button>
+          <button type="button" data-f="today" aria-pressed="false">きょう<small id="tnNToday">0</small></button>
+          <button type="button" data-f="re" aria-pressed="false">数え直し<small id="tnNRe">0</small></button>
+        </div>
+      </div>
+
+      <div class="tn-rows" id="tnRows"><div class="tn-empty">読み込んでいます…</div></div>
+      <p class="note" style="margin:12px 2px 0">
+        商品を押してから数を打ち、<b>「次へ」</b>で下に進みます。棚に無いものは <b>0</b> を打ってください。<br>
+        <b>「🔍 番号で探す」</b>を押して商品Noを打つと、その商品に飛べます。<br>
+        打ち間違えたら、その商品をもう一度押して打ち直してください。
+      </p>
+
+      <div class="tn-pad" id="tnPad">
+        <div class="tn-padhd"><b id="tnPadNm">商品を押してください</b><span class="v" id="tnPadVal"></span>
+          <button type="button" class="x" id="tnPadX">閉じる</button></div>
+        <div class="tn-keys" id="tnKeys">
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" class="fn" data-k="c">消す</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" class="fn" data-k="b">← 1字</button>
+          <button type="button" class="fn" data-k="jump" style="grid-column:1/-1">🔍 番号で探す</button>
+          <button type="button" class="go" data-k="next" id="tnGo">次へ ↓</button>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="v-pay" data-off>
       <div id="payBody"></div>
     </section>
@@ -630,6 +736,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
 <script src="./shared/sync.js"></script>
 <script src="./shared/power.js"></script>
 <script src="./shared/payslip.js"></script>
+<script src="./shared/tana.js"></script>
 <script>
 (function(){
 "use strict";
@@ -682,6 +789,7 @@ var SCREENS=[
   {k:"shift",  ic:"🗓️", nm:"シフト",     ds:"希望を出す・決まったシフトを見る"},
   {k:"report", ic:"📝", nm:"店長へ報告", ds:"気づいたことを店長に伝える"},
   {k:"ai",     ic:"💬", nm:"AI店長",     ds:"困ったときに相談する"},
+  {k:"tana",   ic:"🔢", nm:"棚卸し",     ds:"商品の数を数えて入れる"},
   {k:"pay",    ic:"🧾", nm:"給与明細",   ds:"毎月の明細を見る・保存する"},
   {k:"cfg",    ic:"⚙️", nm:"設定",       ds:"名前・入社日"}
 ];
@@ -696,6 +804,7 @@ function showHome(){
     myReps.forEach(function(r){ if(r.replied) r.seen=true });
     set(K_REP,myReps);
   }
+  tnLeave();
   document.body.dataset.screen="home";
   $("#home").hidden=false; $("#app").hidden=true;
   window.scrollTo({top:0});
@@ -718,6 +827,7 @@ function showScreen(k){
   fitToast();
   if(k==="report"){ renderReports(); pullReplies() }
   if(k==="pay"){ payOpen=""; renderPay(); pullPay() }
+  if(k==="tana") tnEnter(); else tnLeave();
   if(k==="shift"){ if(window.fitCellNames) fitCellNames() }
 }
 $("#grid").addEventListener("click",function(e){
@@ -2072,6 +2182,243 @@ $("#payBody").addEventListener("click",async function(e){
 });
 markPayTile();
 if(connOn()) pullPay();
+
+/* ---------- 棚卸し（2026-12-11） ----------
+   自分の携帯から数を打つ。打った数はそのまま在庫になり、ほかの人の画面にもすぐ出る。
+   仕入れ値も帳簿の数も、この画面には降りてこない（置き場所が返さない）。
+   数える人の名前は、個人用リンクの名前（name）をそのまま使う。 */
+var tnItems=[], tnById={}, tnCats=[], tnFilt="all", tnSel=null, tnFresh=true,
+    tnJump=false, tnJbuf="", tnMon=null, tnReady=false, tnTimer=null, tnPoll=null, tnLastOk=0;
+function tnDay0(){ var d=new Date(); d.setHours(0,0,0,0); return d.getTime() }
+var TDAY0=tnDay0();
+function tnIsToday(at){ return (at||0)>=TDAY0 }
+function tnPad2(n){ return ("0"+n).slice(-2) }
+function tnHm(ms){ var d=new Date(ms); return tnPad2(d.getHours())+":"+tnPad2(d.getMinutes()) }
+function tnMd(ms){ var d=new Date(ms); return (d.getMonth()+1)+"/"+d.getDate()+" "+tnHm(ms) }
+function tnD(){ return Tana.doc() }
+function tnEnt(id){ var c=tnD().c[id]; return c&&typeof c.n==="number"?c:null }
+function tnRe(id){ var r=tnD().re[id]; if(!r||!r.on) return false; var c=tnD().c[id]; return !c||(c.at||0)<r.at }
+function tnDone(it){ return tnEnt(it.id)!==null }
+function tnInCat(it){
+  var c=$("#tnCat").value;
+  if(!c) return true;
+  if(c==="__none") return !it.cat;
+  return it.cat===c;
+}
+function tnVisible(){
+  return tnItems.filter(function(it){
+    if(tnFilt==="re") return tnRe(it.id);
+    if(!tnInCat(it)) return false;
+    if(tnFilt==="todo") return !tnDone(it);
+    if(tnFilt==="today"){ var c=tnEnt(it.id); return !!(c&&tnIsToday(c.at)) }
+    return true;
+  });
+}
+function tnRowInner(it){
+  var c=tnEnt(it.id), re=tnRe(it.id), sub=[];
+  if(it.cat) sub.push(esc(it.cat));
+  if(c) sub.push('<b class="'+(tnIsToday(c.at)?"tday":"")+'">'+
+    (tnIsToday(c.at)?"きょう "+tnHm(c.at):tnMd(c.at))+(c.by?" "+esc(c.by):"")+'</b>');
+  return '<span class="no">'+esc(it.no||"")+'</span>'+
+    '<span class="nm">'+esc(it.name)+(re?'<span class="tag">数え直し</span>':'')+
+      (sub.length?'<small>'+sub.join(" ・ ")+'</small>':'')+'</span>'+
+    '<span class="ct">'+(c?c.n:"")+'</span>';
+}
+function tnRowCls(it){
+  var c=tnEnt(it.id), done=c&&!tnRe(it.id);
+  return "tn-r"+(done?" done":"")+(done&&tnIsToday(c.at)?" today":"")+(tnSel===it.id?" sel":"");
+}
+function tnRowEl(id){ return document.querySelector('.tn-r[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]') }
+function tnTouch(id){ var r=tnRowEl(id), it=tnById[id]; if(r&&it){ r.className=tnRowCls(it); r.innerHTML=tnRowInner(it) } }
+function tnRenderRows(){
+  var box=$("#tnRows");
+  if(!tnReady){ box.innerHTML='<div class="tn-empty">読み込んでいます…</div>'; return }
+  if(!tnItems.length){ box.innerHTML='<div class="tn-empty">商品がありません。<br>店長に伝えてください。</div>'; return }
+  var list=tnVisible();
+  if(!list.length){
+    box.innerHTML='<div class="tn-empty">'+
+      (tnFilt==="todo"?"ここは、ぜんぶ数えました。":
+       tnFilt==="re"?"数え直しを頼まれている商品はありません。":
+       tnFilt==="today"?"きょう数えた商品はまだありません。":"出す商品がありません。")+'</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(it){
+    return '<div class="'+tnRowCls(it)+'" data-id="'+esc(it.id)+'">'+tnRowInner(it)+'</div>';
+  }).join("");
+}
+function tnRenderCounts(){
+  var inc=tnItems.filter(tnInCat), done=0, tod=0, re=0;
+  inc.forEach(function(it){
+    var c=tnEnt(it.id);
+    if(c){ done++; if(tnIsToday(c.at)) tod++ }
+  });
+  tnItems.forEach(function(it){ if(tnRe(it.id)) re++ });
+  $("#tnNAll").textContent=inc.length; $("#tnNTodo").textContent=inc.length-done;
+  $("#tnNToday").textContent=tod; $("#tnNRe").textContent=re;
+}
+function tnRenderSt(){
+  var e=$("#tnSt");
+  if(!connOn()){ e.innerHTML='<b class="ng">つながっていません</b>'; return }
+  if(Tana.isDirty()) e.innerHTML='<b class="ng">送っています…</b>'+Tana.pendCount()+"点";
+  else e.innerHTML='<b>みんなと同じです</b>'+(tnLastOk?tnHm(tnLastOk):"");
+}
+function tnRenderPad(){
+  var w=$("#tnPad");
+  w.classList.toggle("jump",tnJump);
+  document.body.dataset.tpad=(tnSel!=null||tnJump)?"1":"";
+  if(tnJump){
+    $("#tnPadNm").textContent="商品Noを打って「この番号へ」";
+    $("#tnPadVal").textContent=tnJbuf||"No";
+    $("#tnGo").textContent="この番号へ →";
+  }else{
+    var it=tnSel?tnById[tnSel]:null, c=it?tnEnt(it.id):null;
+    $("#tnPadNm").textContent=it?((it.no?it.no+"  ":"")+it.name):"商品を押してください";
+    $("#tnPadVal").textContent=it?(c?c.n+"点":"—"):"";
+    $("#tnGo").textContent="次へ ↓";
+  }
+  var h=w.offsetHeight; if(h) document.documentElement.style.setProperty("--tpadh",h+"px");
+}
+function tnPick(id){
+  var old=tnSel; tnSel=id; tnFresh=true; tnJump=false; tnJbuf="";
+  [old,id].forEach(function(k){ if(k&&tnById[k]) tnTouch(k) });
+  tnRenderPad();
+  var r=tnRowEl(id);
+  if(r){
+    var rc=r.getBoundingClientRect(), bottom=window.innerHeight-$("#tnPad").offsetHeight-10;
+    if(rc.bottom>bottom||rc.top<60) window.scrollBy(0,rc.bottom-bottom);
+  }
+}
+function tnSet(id,n){
+  if(!Tana.set(id,n,name||"")) toast("この端末に残せませんでした");
+  tnTouch(id); tnRenderCounts(); tnRenderPad(); tnRenderSt();
+  clearTimeout(tnTimer); tnTimer=setTimeout(tnSync,800);
+}
+function tnNext(){
+  var rs=[].slice.call(document.querySelectorAll("#tnRows .tn-r"));
+  var i=rs.findIndex(function(r){ return r.dataset.id===tnSel });
+  if(i<0||i>=rs.length-1){ toast("いちばん下まで来ました"); return }
+  tnPick(rs[i+1].dataset.id);
+}
+function tnDoJump(){
+  var no=String(parseInt(tnJbuf,10)||"");
+  if(!no){ toast("番号を打ってください"); return }
+  var hit=tnItems.filter(function(it){ return String(parseInt(it.no,10))===no });
+  if(!hit.length){ toast("No "+no+" の商品はありません"); return }
+  if(!tnRowEl(hit[0].id)){ $("#tnCat").value=""; tnSetFilt("all") }
+  tnPick(hit[0].id);
+}
+function tnSetFilt(f){
+  tnFilt=f;
+  $("#tnSeg").querySelectorAll("button[data-f]").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.f===f));
+  });
+  tnRenderRows(); tnRenderCounts();
+}
+$("#tnSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-f]"); if(b) tnSetFilt(b.dataset.f);
+});
+$("#tnCat").addEventListener("change",function(){ tnRenderRows(); tnRenderCounts() });
+$("#tnRows").addEventListener("click",function(e){
+  var r=e.target.closest(".tn-r[data-id]"); if(r) tnPick(r.dataset.id);
+});
+$("#tnPadX").addEventListener("click",function(){
+  var o=tnSel; tnSel=null; tnJump=false; if(o) tnTouch(o); tnRenderPad();
+});
+$("#tnKeys").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-k]"); if(!b) return;
+  var k=b.dataset.k;
+  if(k==="jump"){ tnJump=!tnJump; tnJbuf=""; tnRenderPad(); return }
+  if(tnJump){
+    if(/^[0-9]$/.test(k)){ if(tnJbuf.length<6) tnJbuf+=k }
+    else if(k==="b") tnJbuf=tnJbuf.slice(0,-1);
+    else if(k==="c") tnJbuf="";
+    else if(k==="next"){ tnDoJump(); return }
+    tnRenderPad(); return;
+  }
+  if(k==="next"){ if(tnSel!=null) tnNext(); else toast("先に商品を押してください"); return }
+  if(tnSel==null){ toast("先に商品を押してください"); return }
+  var c=tnEnt(tnSel), cur=c?c.n:null;
+  if(/^[0-9]$/.test(k)){
+    var s=(tnFresh||cur===null)?"":String(cur);
+    tnFresh=false;
+    if(s.length>=5) return;
+    tnSet(tnSel,parseInt(s+k,10));
+  }
+  else if(k==="b"){ tnFresh=false; var s2=cur===null?"":String(cur).slice(0,-1); tnSet(tnSel,s2===""?null:parseInt(s2,10)) }
+  else if(k==="c"){ tnFresh=true; tnSet(tnSel,null) }
+});
+
+async function tnSync(){
+  if(!connOn()) { tnRenderSt(); return }
+  try{ await Tana.sync(); tnLastOk=Date.now() }catch(e){}
+  tnRenderSt();
+  if(document.body.dataset.screen==="tana"){ tnRenderRows(); tnRenderCounts(); tnRenderPad() }
+  if(Tana.isDirty()){ clearTimeout(tnTimer); tnTimer=setTimeout(tnSync,4000) }
+}
+function tnFillCats(){
+  var have={}; tnItems.forEach(function(it){ have[it.cat||""]=1 });
+  var list=tnCats.filter(function(c){ return have[c] });
+  Object.keys(have).forEach(function(c){ if(c&&list.indexOf(c)<0) list.push(c) });
+  var sel=$("#tnCat"), cur=sel.value;
+  sel.innerHTML='<option value="">ぜんぶのカテゴリー</option>'+list.map(function(c){
+    return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
+  }).join("")+(have[""]?'<option value="__none">（カテゴリーなし）</option>':"");
+  sel.value=cur;
+}
+/* 何月の棚卸しか。月のはじめ（7日まで）は、前の月に数えたものがあればその続き */
+async function tnPickMonth(){
+  var now=Tana.ym();
+  if(new Date().getDate()>7) return now;
+  try{
+    var prev=Tana.shiftYm(now,-1), d=await Tana.peek(prev);
+    if(Object.keys(d.c).length) return prev;
+  }catch(e){}
+  return now;
+}
+async function tnLoad(){
+  if(!connOn()){
+    $("#tnOff").hidden=false;
+    $("#tnOff").textContent="店長とつながっていないので、棚卸しはできません。自分専用のリンクから開き直してください。";
+    $("#tnRows").innerHTML='<div class="tn-empty">—</div>';
+    return;
+  }
+  $("#tnOff").hidden=true;
+  try{
+    var r=await Sync.tanaItems();
+    tnItems=(r.items||[]).map(function(s){
+      return {id:s.id, no:String(s.no||""), name:String(s.name||""), cat:String(s.cat||"")};
+    });
+    tnCats=Array.isArray(r.cats)?r.cats.slice():[];
+  }catch(e){
+    $("#tnOff").hidden=false;
+    $("#tnOff").textContent="商品を受け取れませんでした（"+((e&&e.message)||"")+"）。電波のよいところでもう一度ひらいてください。";
+    return;
+  }
+  tnItems.sort(function(a,b){
+    var ia=parseInt(a.no,10), ib=parseInt(b.no,10);
+    if(!isNaN(ia)&&!isNaN(ib)&&ia!==ib) return ia-ib;
+    if(isNaN(ia)!==isNaN(ib)) return isNaN(ia)?1:-1;
+    return String(a.name).localeCompare(String(b.name),"ja");
+  });
+  tnById={}; tnItems.forEach(function(it){ tnById[it.id]=it });
+  tnMon=await tnPickMonth();
+  Tana.open(tnMon);
+  $("#tnTtl").firstChild.textContent=(+tnMon.slice(5,7))+"月の棚卸し";
+  $("#tnSub").textContent=Tana.label(tnMon)+"ぶん"+(tnMon!==Tana.ym()?"（続き）":"");
+  tnReady=true;
+  tnFillCats(); tnRenderRows(); tnRenderCounts(); tnRenderSt(); tnRenderPad();
+  tnSync();
+}
+function tnEnter(){
+  TDAY0=tnDay0();
+  if(!tnReady) tnLoad(); else { tnRenderRows(); tnRenderCounts(); tnRenderSt(); tnRenderPad(); tnSync() }
+  clearInterval(tnPoll);
+  tnPoll=setInterval(function(){
+    if(document.hidden||document.body.dataset.screen!=="tana") return;
+    tnSync();
+  },6000);
+}
+function tnLeave(){ clearInterval(tnPoll); tnPoll=null; tnSel=null; tnJump=false; document.body.dataset.tpad="" }
 
 function toast(m){
   if(!toastEl){ toastEl=document.createElement("div"); toastEl.className="toast"; document.body.appendChild(toastEl) }
