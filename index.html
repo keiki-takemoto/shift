@@ -184,7 +184,7 @@ body[data-tpad="1"] main{padding-bottom:calc(var(--tpadh,330px) + 20px)}
   font-family:var(--mono)}
 .hmsg{margin-top:13px;font-size:13px;font-weight:700;color:var(--accent);line-height:1.6}
 
-/* 5つの力（レーダー） */
+/* はたらきの図（レーダー。2026-12-13 に「時間力」を足して6つになった） */
 .htop{display:flex;align-items:center;gap:12px;margin-bottom:2px}
 .hscore{margin-left:auto;text-align:right;flex:0 0 auto}
 .hscore .k{font-size:11px;color:var(--ink-3)}
@@ -785,7 +785,7 @@ function connOn(){ return !!(window.Sync&&Sync.isOn()) }
 /* 入口の画面。開くとまずここが出て、押した画面だけを出す */
 document.body.dataset.sub="req";
 var SCREENS=[
-  {k:"status", ic:"📊", nm:"ステータス", ds:"5つの力・順位・時給"},
+  {k:"status", ic:"📊", nm:"ステータス", ds:"時間あたりの販売数・順位・時給"},
   {k:"shift",  ic:"🗓️", nm:"シフト",     ds:"希望を出す・決まったシフトを見る"},
   {k:"report", ic:"📝", nm:"店長へ報告", ds:"気づいたことを店長に伝える"},
   {k:"ai",     ic:"💬", nm:"AI店長",     ds:"困ったときに相談する"},
@@ -1395,7 +1395,7 @@ function sumDays(r){
 }
 function pct(x){ return Math.round(x*100) }
 
-/* ---------- ①5つの力（レーダー） ---------- */
+/* ---------- ①はたらきの図（レーダー） ---------- */
 /* 5つとも「みんなの中での位置」を0〜100にして出す。まん中の50がみんなの平均、
    100はお店でいちばん。自分の数字そのものは下の一覧に出す。 */
 /* 中身は shared/power.js。店長の集計と同じ出し方にするため、そちらにまとめてある */
@@ -1422,15 +1422,17 @@ function renderHero(){
 
   var rows=board.rows||[], me=board.me||"", mine=null;
   rows.forEach(function(r){ if(r.name===me) mine=r });
-  if(!mine||!mine.vis){
+  if(!mine||(!mine.vis&&!mine.qty&&!(mine.min>0))){
     el.innerHTML='<div class="hmsg" style="margin-top:0">'+esc(spanName())+yet()+'記録がありません。</div>'+
-      '<div class="stnone" style="margin-top:7px">お店で「来店」を数えて、レジを打つと'+
-      'ここに自分の力が出ます。</div>';
+      '<div class="stnone" style="margin-top:7px">シフトに入ってレジを打つと、'+
+      'ここに自分の順位が出ます。</div>';
     return;
   }
 
   var sc=axisScores(rows,me), tot=totalScore(sc);
-  var list=totalRank(rows), rk=null;
+  /* 2026-12-13 竹本さんの指示：1番のKPIは「働いた時間あたりの販売数」。
+     ここに出す順位もそれに合わせる（総合力はランキングのタブで見られる） */
+  var list=rankList(rows,function(r){ return Power.hourIndex(r) }), rk=null;
   list.forEach(function(x){ if(x.name===me) rk=x });
   var pos=rk&&rk.pos;
   var med=pos===1?"🥇":pos===2?"🥈":pos===3?"🥉":"💪";
@@ -1438,7 +1440,7 @@ function renderHero(){
   var h='<div class="htop"><div class="medal">'+med+'</div><div class="hmain">'+
     (pos?'<div class="hpos"><b>'+pos+'</b>位 <span>/ '+list.length+'人</span></div>'
         :'<div class="hpos"><b>—</b> <span>順位はまだつきません</span></div>')+
-    '<div class="hcap">総合力の順位・'+esc(spanName())+'</div></div>'+
+    '<div class="hcap">時間あたりの販売数・'+esc(spanName())+'</div></div>'+
     '<div class="hscore"><div class="k">'+esc(spanName())+'のスコア</div>'+
     '<div class="v">'+(tot===null?"—":tot)+'<small> /100</small></div>';
   if(tot!==null&&boardPrev&&(boardPrev.rows||[]).length){
@@ -1701,9 +1703,21 @@ function waitMsg(){
   return '<div class="stnone">'+esc(spanName())+'の記録を読み込んでいます…<br>'+
     'つながっていないと出ません。</div>';
 }
-var rankKind="total";
-var RANKS=[["total","総合力"],["rate","販売率"],["qty","販売数"],["hi","高単価"],
-  ["west","欧米"],["asia","アジア"],["jp","日本"]];
+var rankKind="hour";
+/* 2026-12-13 竹本さんの指示：来店数は自己申告でウソがつけるので、
+   「働いた時間あたりの販売数」を1番のKPIにする。
+   来店を使うもの（販売率・欧米・アジア・日本）は消さずに下へ下げた。 */
+var RANKS=[["hour","点/時間"],["hourb","件/時間"],["total","総合力"],["qty","販売数"],
+  ["hi","高単価"],["rate","販売率"],["west","欧米"],["asia","アジア"],["jp","日本"]];
+function hasHour(r){ return !!(r&&r.min>0) }
+function hourSub(r){
+  if(!hasHour(r)) return "働いた時間の記録なし";
+  return (Math.round(Power.perHour(r)*10)/10)+"点/時・"+Power.hm(r.min);
+}
+function hourSubB(r){
+  if(!hasHour(r)) return "働いた時間の記録なし";
+  return (Math.round(Power.perHourBuy(r)*10)/10)+"件/時・"+Power.hm(r.min);
+}
 function rate(buy,vis){ return vis?buy/vis:null }
 /* 1位からの並びを作る。val が null の人は「—」で下に置く */
 function rankList(rows,val,fmt){
@@ -1719,11 +1733,14 @@ function rankList(rows,val,fmt){
   a.forEach(function(x,i){ if(prev===null||x.v!==prev){ pos=i+1; prev=x.v } x.pos=(x.v===null?null:pos) });
   return a;
 }
-/* 総合力＝販売率・販売数・高単価販売数の3つの順位を足して、小さい人が上 */
+/* 総合力＝時間あたり点数・時間あたり件数・高単価の割合、の3つの順位を足して小さい人が上。
+   2026-12-13 竹本さんの指示で、来店数を使う「販売率」は中身から外した。
+   そうしないと、総合力の中にウソの得が残ってしまうため。
+   どれも「割合」なので、長く入った人が自動で有利にはならない。 */
 function totalRank(rows){
-  var r1=rankList(rows,function(r){ return rate(r.buy,r.vis) });
-  var r2=rankList(rows,function(r){ return r.qty });
-  var r3=rankList(rows,function(r){ return r.hiqty });
+  var r1=rankList(rows,function(r){ return Power.hourIndex(r) });
+  var r2=rankList(rows,function(r){ return Power.hourIndexBuy(r) });
+  var r3=rankList(rows,function(r){ return r.qty?r.hiqty/r.qty:null });
   var pos={};
   [r1,r2,r3].forEach(function(l){
     l.forEach(function(x){ pos[x.name]=(pos[x.name]||0)+(x.pos||rows.length+1) });
@@ -1762,6 +1779,12 @@ function rkGoal(one,list){
          '<span>お店でいちばん <b>'+f(mx)+'</b></span></div>';
 }
 function rankOne(rows,kind){
+  if(kind==="hour") return {t:"時間あたりの販売点数",
+    d:"同じ曜日・同じ時間帯のお店の平均を100として",u:"%",
+    list:rankList(rows,function(r){ return Power.hourIndex(r) },hourSub)};
+  if(kind==="hourb") return {t:"時間あたりの販売件数",
+    d:"同じ曜日・同じ時間帯のお店の平均を100として",u:"%",
+    list:rankList(rows,function(r){ return Power.hourIndexBuy(r) },hourSubB)};
   if(kind==="rate") return {t:"販売率",d:"お買い上げ ÷ 来店",u:"%",
     list:rankList(rows,function(r){ return rate(r.buy,r.vis) },function(r){ return r.buy+"/"+r.vis })};
   if(kind==="qty") return {t:"販売数",d:"売れた点数",u:"点",
@@ -1776,7 +1799,7 @@ function rankOne(rows,kind){
         function(r){ return rate((r.buyA||{})[kind]||0,(r.visA||{})[kind]||0) },
         function(r){ return ((r.buyA||{})[kind]||0)+"/"+((r.visA||{})[kind]||0) })};
   }
-  return {t:"総合力",d:"3つの順位を足した点（少ないほど上）",u:"",list:totalRank(rows)};
+  return {t:"総合力",d:"点/時間・件/時間・高単価の割合、3つの順位の合計",u:"",list:totalRank(rows)};
 }
 function renderRank(){
   var el=$("#stRank");
@@ -1790,7 +1813,7 @@ function renderRank(){
   var rows=board.rows||[];
   if(!rows.length){
     el.innerHTML='<div class="stnone">'+esc(spanName())+yet()+'記録がありません。<br>'+
-      'お店で「来店」を数えて、レジを打つと出ます。</div>';
+      'シフトに入ってレジを打つと出ます。</div>';
     return;
   }
   var pills='<div class="rkpills">'+RANKS.map(function(x){
@@ -1805,11 +1828,32 @@ function renderRank(){
       (mine.pos===1?'　いまトップです。':'')+'</div>'
     : '';
 
-  el.innerHTML=pills+rkMine(one.t,one.d,one,me,one.list)+line+rkGoal(one,one.list)+
+  /* 時間あたりの順位は、いちばん大事なKPIなので、読み方をそえる */
+  var tip="";
+  if(rankKind==="hour"||rankKind==="hourb"){
+    var myr=null; rows.forEach(function(r){ if(r.name===me) myr=r });
+    tip='<div class="stnone" style="margin-top:12px">'+
+      '<b>100%がお店の平均</b>です。120%なら、同じ曜日・同じ時間帯に立っていた人の'+
+      '平均より2割多く売った、ということです。<br>'+
+      'ひまな時間帯に入っても<b>不利になりません</b>。その時間帯の平均とくらべているからです。<br>'+
+      '働いた時間は<b>シフトから自動で入る記録</b>を使います。来店の数は使いません。</div>'+
+      (hasHour(myr)?"":'<div class="stnone" style="margin-top:7px"><b>'+esc(spanName())+
+        'は、働いた時間の記録がまだありません。</b>店長に伝えてください。</div>');
+  }
+  el.innerHTML=pills+rkMine(one.t,one.d,one,me,one.list)+line+rkGoal(one,one.list)+tip+
     '<div class="stnone" style="margin-top:12px">'+esc(spanName())+'の数です。'+
     '上の<b>期間</b>の切り替えに合わせて変わります。<br>'+
     'ほかの人の名前と数字は出ません。同じ数字のときは同じ順位になります。</div>';
 }
+
+/* 上のボタン（点/時間・総合力…）の押し替え。
+   2026-12-13 まで、この受け取りが無くて押しても何も変わらなかった（総合力のまま）。
+   枠じたいは作り直さないので、ここに1回つけておけば効く。 */
+$("#stRank").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-r]"); if(!b) return;
+  if(b.dataset.r===rankKind) return;
+  rankKind=b.dataset.r; renderRank();
+});
 
 /* ---------- ④じぶんのこと（時給・社歴） ---------- */
 function renderMine(){
