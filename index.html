@@ -74,6 +74,14 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:14px 16px 190px}
 .tn-ctl{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);
   padding:10px 11px;display:flex;flex-direction:column;gap:9px}
 .tn-ctl select{width:100%;font-size:15px}
+.tn-q{position:relative}
+.tn-q input{width:100%;box-sizing:border-box;font-size:16px;padding:10px 38px 10px 12px;
+  border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:inherit;font-family:inherit}
+.tn-q input:focus{outline:none;border-color:var(--hgreen,#2BA55F);box-shadow:0 0 0 2px var(--ok-bg)}
+.tn-q button{position:absolute;right:4px;top:5px;line-height:1;border:none;background:none;
+  font-size:18px;color:var(--ink-3);padding:6px 8px;cursor:pointer}
+.tn-q small{display:block;font-size:11.5px;color:var(--ink-3);margin:5px 2px 0}
+.tn-ctl.qon select,.tn-ctl.qon .tn-seg{opacity:.4}
 .tn-seg{display:flex;gap:5px}
 .tn-seg button{flex:1;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;
   padding:9px 2px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink-2)}
@@ -624,6 +632,12 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
         <b>きょう数えたものは緑色</b>になります。ほかの人が数えたものも、すぐここに出ます。</div>
 
       <div class="tn-ctl">
+        <div class="tn-q">
+          <input type="search" id="tnQ" placeholder="🔍 番号か名前でさがす" autocomplete="off"
+            autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="番号か名前でさがす">
+          <button type="button" id="tnQx" aria-label="けす" hidden>✕</button>
+          <small id="tnQn" hidden></small>
+        </div>
         <select id="tnCat"><option value="">ぜんぶのカテゴリー</option></select>
         <div class="tn-seg" id="tnSeg">
           <button type="button" data-f="all" aria-pressed="true">ぜんぶ<small id="tnNAll">0</small></button>
@@ -636,7 +650,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
       <div class="tn-rows" id="tnRows"><div class="tn-empty">読み込んでいます…</div></div>
       <p class="note" style="margin:12px 2px 0">
         商品を押してから数を打ち、<b>「次へ」</b>で下に進みます。棚に無いものは <b>0</b> を打ってください。<br>
-        <b>「🔍 番号で探す」</b>を押して商品Noを打つと、その商品に飛べます。<br>
+        上の<b>「🔍 番号か名前でさがす」</b>に、商品Noか名前の一部を入れると、その商品だけが出ます（カタカナの名前は、ひらがなで打っても出ます。漢字の名前は漢字で）。<br>
         打ち間違えたら、その商品をもう一度押して打ち直してください。
       </p>
 
@@ -2249,7 +2263,33 @@ function tnInCat(it){
   if(c==="__none") return !it.cat;
   return it.cat===c;
 }
+/* 2026-12-16 竹本さんの指示：番号と名前で探せるようにする。
+   探しているあいだは、カテゴリーと「まだ／きょう…」の絞り込みは使わず、ぜんぶの商品から探す
+   （絞り込みのせいで「無い」と勘違いしないように）。
+   名前は 全角/半角・カタカナ/ひらがな・大文字/小文字・空白 のちがいを気にしない。 */
+function tnNorm(s){
+  s=String(s||"");
+  try{ s=s.normalize("NFKC") }catch(e){}
+  return s.toLowerCase().replace(/[\u30a1-\u30f6]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60) })
+    .replace(/[\s\u3000・･\-ー－_()（）]/g,"");
+}
+function tnQ(){ return tnNorm($("#tnQ").value) }
+function tnSearch(q){
+  var num=/^[0-9]+$/.test(q)?String(parseInt(q,10)):"";
+  var out=[];
+  tnItems.forEach(function(it){
+    var no=String(parseInt(it.no,10)), rank=-1;
+    if(num&&no===num) rank=0;                         /* 番号がぴったり */
+    else if(num&&no.indexOf(num)===0) rank=1;         /* 番号が前から合う */
+    else if((it._q||(it._q=tnNorm(it.name))).indexOf(q)>=0) rank=2;   /* 名前に入っている */
+    if(rank>=0) out.push({it:it, r:rank});
+  });
+  out.sort(function(a,b){ return a.r-b.r || (parseInt(a.it.no,10)||0)-(parseInt(b.it.no,10)||0) });
+  return out.map(function(x){ return x.it });
+}
 function tnVisible(){
+  var q=tnQ();
+  if(q) return tnSearch(q);
   return tnItems.filter(function(it){
     if(tnFilt==="re") return tnRe(it.id);
     if(!tnInCat(it)) return false;
@@ -2278,7 +2318,13 @@ function tnRenderRows(){
   var box=$("#tnRows");
   if(!tnReady){ box.innerHTML='<div class="tn-empty">読み込んでいます…</div>'; return }
   if(!tnItems.length){ box.innerHTML='<div class="tn-empty">商品がありません。<br>店長に伝えてください。</div>'; return }
-  var list=tnVisible();
+  var list=tnVisible(), q=tnQ();
+  $("#tnQn").hidden=!q;
+  if(q) $("#tnQn").textContent=list.length?(list.length+"件 見つかりました（カテゴリーと絞り込みは外して、ぜんぶから探しています）"):"";
+  if(!list.length&&q){
+    box.innerHTML='<div class="tn-empty">「'+esc($("#tnQ").value.trim())+'」に合う商品はありません。<br>番号か、名前の一部を短く入れてみてください。</div>';
+    return;
+  }
   if(!list.length){
     box.innerHTML='<div class="tn-empty">'+
       (tnFilt==="todo"?"ここは、ぜんぶ数えました。":
@@ -2348,7 +2394,7 @@ function tnDoJump(){
   if(!no){ toast("番号を打ってください"); return }
   var hit=tnItems.filter(function(it){ return String(parseInt(it.no,10))===no });
   if(!hit.length){ toast("No "+no+" の商品はありません"); return }
-  if(!tnRowEl(hit[0].id)){ $("#tnCat").value=""; tnSetFilt("all") }
+  if(!tnRowEl(hit[0].id)){ tnQSet(""); $("#tnCat").value=""; tnSetFilt("all") }
   tnPick(hit[0].id);
 }
 function tnSetFilt(f){
@@ -2359,11 +2405,35 @@ function tnSetFilt(f){
   tnRenderRows(); tnRenderCounts();
 }
 $("#tnSeg").addEventListener("click",function(e){
-  var b=e.target.closest("button[data-f]"); if(b) tnSetFilt(b.dataset.f);
+  var b=e.target.closest("button[data-f]"); if(!b) return;
+  if($("#tnQ").value) tnQSet("");      /* 絞り込みを押したら、探すのはやめる */
+  tnSetFilt(b.dataset.f);
 });
-$("#tnCat").addEventListener("change",function(){ tnRenderRows(); tnRenderCounts() });
+$("#tnCat").addEventListener("change",function(){ if($("#tnQ").value) tnQSet(""); tnRenderRows(); tnRenderCounts() });
+function tnQSet(v){
+  var i=$("#tnQ"); if(v!=null) i.value=v;
+  var on=!!i.value.trim();
+  $("#tnQx").hidden=!on;
+  document.querySelector("#v-tana .tn-ctl").classList.toggle("qon",on);
+}
+var tnQt=null;
+$("#tnQ").addEventListener("input",function(){
+  tnQSet(); clearTimeout(tnQt);
+  tnQt=setTimeout(function(){ tnRenderRows() },150);
+});
+$("#tnQ").addEventListener("focus",function(){
+  /* キーボードと数字の板が重ならないように、板は閉じる */
+  if(tnSel!=null||tnJump){ var o=tnSel; tnSel=null; tnJump=false; if(o) tnTouch(o); tnRenderPad() }
+});
+$("#tnQ").addEventListener("keydown",function(e){
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  var list=tnVisible(); this.blur();
+  if(list.length===1) tnPick(list[0].id);      /* 1つに決まったら、そのまま数を打てるように */
+});
+$("#tnQx").addEventListener("click",function(){ tnQSet(""); tnRenderRows(); $("#tnQ").focus() });
 $("#tnRows").addEventListener("click",function(e){
-  var r=e.target.closest(".tn-r[data-id]"); if(r) tnPick(r.dataset.id);
+  var r=e.target.closest(".tn-r[data-id]"); if(r){ if(document.activeElement===$("#tnQ")) $("#tnQ").blur(); tnPick(r.dataset.id) }
 });
 $("#tnPadX").addEventListener("click",function(){
   var o=tnSel; tnSel=null; tnJump=false; if(o) tnTouch(o); tnRenderPad();
