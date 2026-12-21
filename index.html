@@ -496,7 +496,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
 </head>
 <body>
 <div id="home">
-  <main class="hmain"><div class="grid" id="grid"></div></main>
+  <main class="hmain"><div id="denTop"></div><div class="grid" id="grid"></div></main>
 </div>
 
 <div class="app" id="app" hidden>
@@ -589,6 +589,8 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
       </div></div>
     </div>
     </section>
+
+    <section class="view" id="v-den" data-off><div id="denBoard"></div></section>
 
     <section class="view" id="v-report" data-off>
       <div class="card" id="repConn" hidden><div class="card-b">
@@ -776,6 +778,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
 <script src="./shared/power.js"></script>
 <script src="./shared/payslip.js"></script>
 <script src="./shared/tana.js"></script>
+<script src="./shared/dengon.js"></script>
 <script>
 (function(){
 "use strict";
@@ -826,6 +829,7 @@ document.body.dataset.sub="req";
 var SCREENS=[
   {k:"status", ic:"📊", nm:"ステータス", ds:"時間あたりの販売数・順位・時給"},
   {k:"shift",  ic:"🗓️", nm:"シフト",     ds:"希望を出す・決まったシフトを見る"},
+  {k:"den",    ic:"📌", nm:"伝言板",     ds:"みんなへの伝言を書く・読む"},
   {k:"report", ic:"📝", nm:"店長へ報告", ds:"気づいたことを店長に伝える"},
   {k:"ai",     ic:"💬", nm:"AI店長",     ds:"困ったときに相談する"},
   {k:"tana",   ic:"🔢", nm:"棚卸し",     ds:"商品の数を数えて入れる"},
@@ -847,6 +851,7 @@ function showHome(){
   document.body.dataset.screen="home";
   $("#home").hidden=false; $("#app").hidden=true;
   window.scrollTo({top:0});
+  if(denS) denS.refresh();
 }
 function showScreen(k){
   var t=SCREENS.filter(function(x){ return x.k===k })[0]; if(!t) return;
@@ -859,6 +864,7 @@ function showScreen(k){
   });
   if(k==="cfg") renderCfg();
   if(k==="status") renderStatus();
+  if(k==="den"&&denB) denB.refresh();
   document.body.dataset.screen=k;
   $("#scTitle").textContent=(k==="shift")?"シフト希望":t.nm;
   $("#home").hidden=true; $("#app").hidden=false;
@@ -874,6 +880,30 @@ $("#grid").addEventListener("click",function(e){
   showScreen(b.dataset.go);
 });
 $("#toHome").addEventListener("click",showHome);
+/* 伝言板（2026-12-21）。まだ読んでいない伝言は、ホームのいちばん上に出す */
+function denTile(items){
+  var t=document.querySelector('[data-go="den"] .ds'); if(!t) return;
+  var n=(items||[]).filter(function(x){ return !x.seen&&!x.mine }).length;
+  t.textContent=n?"まだ読んでいない伝言 "+n+"件":"みんなへの伝言を書く・読む";
+  t.classList.toggle("new",!!n);
+}
+var denS=null, denB=null;
+function denInit(){
+  if(denS||!window.Dengon||!connOn()) return;
+  $("#denBoard").textContent="";
+  var o={ name:function(){ return name }, changed:denTile, toast:function(m){ toast(m) }, open:function(){ showScreen("den") } };
+  denS=Dengon.strip($("#denTop"),o);
+  denB=Dengon.board($("#denBoard"),o);
+}
+$("#denBoard").innerHTML='<div class="card"><div class="card-b"><p class="note">まだ店長とつながっていません。店長から届いた自分専用のリンクから開いてください。</p></div></div>';
+denInit();
+function denTick(){
+  if(document.visibilityState!=="visible"||!denS) return;
+  if(document.body.dataset.screen==="home") denS.refresh();
+  if(document.body.dataset.screen==="den") denB.refresh();
+}
+document.addEventListener("visibilitychange",denTick);
+setInterval(denTick,60000);
 /* 個人用リンクなら名前は店長のぶんが降りてくるので、まずそれを待つ。
    それでも名前が無い人には設定を出す（名前が無いと何も送れないため）。 */
 if(connOn()){
@@ -2139,7 +2169,7 @@ $("#connBtn").addEventListener("click",function(){
 $("#connClose").addEventListener("click",function(){ $("#connSheet").hidden=true });
 $("#connSave").addEventListener("click",function(){
   if(!applyConn($("#connIn").value)){ toast("リンクが読み取れませんでした。もう一度コピーして貼ってください"); return }
-  $("#connSheet").hidden=true; renderHead(); loadPub(); renderReports(); renderCfg(); pullMe();
+  $("#connSheet").hidden=true; denInit(); renderHead(); loadPub(); renderReports(); renderCfg(); pullMe();
   toast("つながりました。これで送れます");
 });
 /* 仮のシフトを見て「やっぱりこの日は…」というとき */
