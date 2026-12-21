@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="./icons/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="./shared/theme.css">
+<script src="./shared/big.js"></script>
 <style>
 /* 画面が勝手に拡大・縮小しないようにする。スクロール中に指が当たって
    拡大されると、どこを見ているか分からなくなるため。 */
@@ -124,6 +125,29 @@ body:not([data-tpad="1"]) .tn-pad{display:none}
   font-family:inherit;font-size:15.5px;min-height:46px}
 .tn-pad.jump .tn-keys button[data-k="jump"]{background:var(--accent-2);border-color:var(--accent);color:var(--accent)}
 body[data-screen="tana"] .palette{display:none}
+/* 文字 大きく（2026-12-21）。付け外しは shared/big.js。棚卸しの画面だけに効く */
+.bigb{margin-left:auto;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:8px 12px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.bigb[aria-pressed="true"]{background:var(--hgreen,#2BA55F);border-color:var(--hgreen,#2BA55F);color:#fff}
+.tn-hd .bigb + .st{margin-left:0}
+.bigtx .bigb{font-size:14px}
+.bigtx .tn-note,.bigtx .tn-off,.bigtx #v-tana .note{font-size:16px}
+.bigtx .tn-ctl select,.bigtx .tn-q input{font-size:19px}
+.bigtx .tn-q small{font-size:14px}
+.bigtx .tn-seg button{font-size:14px}
+.bigtx .tn-seg button small{font-size:15px}
+.bigtx .tn-r .no{font-size:16px;width:42px;flex-basis:42px;color:var(--ink-2)}
+.bigtx .tn-r .nm{font-size:20px}
+.bigtx .tn-r .nm small{font-size:14.5px;color:var(--ink-2)}
+.bigtx .tn-r .nm .tag{font-size:13px}
+.bigtx .tn-r .ct{width:70px;flex-basis:70px;height:50px;font-size:26px}
+.bigtx .tn-empty{font-size:17px}
+.bigtx .tn-padhd b{font-size:18px}
+.bigtx .tn-padhd .v{font-size:27px}
+.bigtx .tn-padhd .x{font-size:16px;white-space:nowrap;flex:0 0 auto}
+.bigtx .tn-keys button{font-size:34px}
+.bigtx .tn-keys button.fn{font-size:17px;color:var(--ink)}
+.bigtx .tn-keys button.go{font-size:21px}
 body[data-tpad="1"] main{padding-bottom:calc(var(--tpadh,330px) + 20px)}
 
 /* ---- 店長へ報告 ---- */
@@ -625,6 +649,7 @@ pre.out{background:var(--surface-2);border:1px solid var(--line);border-radius:1
     <section class="view" id="v-tana" data-off>
       <div class="tn-hd">
         <h3 id="tnTtl">今月の棚卸し<small id="tnSub">—</small></h3>
+        <button type="button" class="bigb" data-big data-off="文字 大きく" data-on="文字 もどす" aria-pressed="false">文字 大きく</button>
         <div class="st" id="tnSt"></div>
       </div>
       <div class="tn-off" id="tnOff" hidden></div>
@@ -864,6 +889,7 @@ function fitToast(){
 var _fitT=null;
 window.addEventListener("resize",function(){
   fitToast();
+  if(typeof tnRenderPad==="function"&&document.body.dataset.tpad==="1") tnRenderPad();   /* 文字の大きさで板の高さが変わる */
   clearTimeout(_fitT); _fitT=setTimeout(function(){ if(window.fitCellNames) fitCellNames() },150);
 });
 if(window.ResizeObserver){

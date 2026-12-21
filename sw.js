@@ -1,6 +1,6 @@
 /* オフラインでも開けるようにする。ファイルを直したら番号を1つ上げること。 */
-const CACHE = "shift-v57";
-const SHELL = ["./","./index.html","./manifest.webmanifest","./shared/theme.css","./shared/shift-format.js","./shared/sync.js","./shared/power.js","./shared/payslip.js","./shared/tana.js",
+const CACHE = "shift-v58";
+const SHELL = ["./","./index.html","./manifest.webmanifest","./shared/theme.css","./shared/shift-format.js","./shared/sync.js","./shared/power.js","./shared/payslip.js","./shared/tana.js","./shared/big.js",
   "./icons/icon-192.png","./icons/icon-512.png",
   "./icons/apple-touch-icon.png","./icons/favicon-32.png"];
 
